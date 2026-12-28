@@ -22,6 +22,8 @@ LCE is built for PvP, practice, minigame, and competitive servers that want the 
 
 PacketEvents is required. PlaceholderAPI and WorldGuard are optional integrations.
 
+LCE is built on [plugin-engine](https://github.com/moonrise-studios/plugin-engine), which is shaded into the jar. On first start Paper downloads the libraries that the engine needs from Maven Central.
+
 ## Features
 
 - Block or remap modern combat sounds and particles
@@ -95,6 +97,8 @@ Pull requests should include tests for behavior changes when the code can be tes
 lce.command
 combat.command.giveblockhittingsword
 ```
+
+Both are granted to operators by default. A player without the permission does not see the command.
 
 ## Contributing
 

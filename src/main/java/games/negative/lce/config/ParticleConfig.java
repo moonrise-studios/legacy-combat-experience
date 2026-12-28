@@ -5,7 +5,6 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
-import games.negative.alumina.logger.Logs;
 import games.negative.lce.config.defaults.ConfigDefaults;
 import lombok.Getter;
 import org.bukkit.NamespacedKey;

@@ -1,9 +1,9 @@
 package games.negative.lce.command;
 
-import games.negative.alumina.command.Command;
-import games.negative.alumina.command.CommandContext;
-import games.negative.alumina.command.builder.CommandBuilder;
 import games.negative.lce.CombatPlugin;
+import games.negative.lce.message.Messages;
+import gg.moonrise.moss.spring.SpringComponent;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.datacomponent.DataComponentBuilder;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
@@ -18,18 +18,26 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 
-public class CommandGiveBlockHittingSword extends Command {
+@SpringComponent
+public class CommandGiveBlockHittingSword implements PluginCommand {
 
-    public CommandGiveBlockHittingSword() {
-        super(CommandBuilder.builder()
-                .name("giveblockhittingsword")
-                .playerOnly(true)
-                .permission("combat.command.giveblockhittingsword")
-        );
+    @Override
+    public @NotNull String name() {
+        return "giveblockhittingsword";
     }
 
     @Override
-    public void execute(@NotNull CommandContext context) {
+    public String permission() {
+        return "combat.command.giveblockhittingsword";
+    }
+
+    @Override
+    public void execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
+        if (!(source.getSender() instanceof Player player)) {
+            Messages.PLAYER_ONLY.send(source.getSender());
+            return;
+        }
+
         ItemStack item = ItemStack.of(Material.DIAMOND_SWORD);
         item.setData(DataComponentTypes.CONSUMABLE, (DataComponentBuilder<Consumable>) () -> Consumable.consumable()
                 .hasConsumeParticles(false)
@@ -48,7 +56,6 @@ public class CommandGiveBlockHittingSword extends Command {
             Material.DIAMOND_SWORD.getDefaultAttributeModifiers().forEach(meta::addAttributeModifier);
         });
 
-        Player player = context.player().orElseThrow();
         player.getInventory().addItem(item);
 
         player.playSound(player, Sound.ENTITY_ITEM_PICKUP, 1, 1);

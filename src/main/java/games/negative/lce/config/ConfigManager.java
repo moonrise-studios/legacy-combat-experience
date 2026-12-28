@@ -2,16 +2,19 @@ package games.negative.lce.config;
 
 import de.exlll.configlib.NameFormatters;
 import de.exlll.configlib.YamlConfigurationProperties;
-import games.negative.alumina.config.Configuration;
-import games.negative.lce.CombatPlugin;
 import games.negative.lce.config.serializer.KeySerializer;
+import gg.moonrise.engine.config.Configuration;
+import gg.moonrise.engine.state.Reloadable;
+import gg.moonrise.moss.spring.SpringComponent;
 import org.bukkit.NamespacedKey;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.function.Function;
 
-public class ConfigManager {
+@SpringComponent
+public class ConfigManager implements Reloadable {
 
     private final Configuration<LogConfig> logConfig;
     private final Configuration<WorldConfig> worldConfig;
@@ -20,7 +23,7 @@ public class ConfigManager {
     private final Configuration<PhysicsConfig> physicsConfig;
     private final Configuration<KnockbackConfig> knockbackConfig;
 
-    public ConfigManager(@NotNull CombatPlugin plugin) {
+    public ConfigManager(@NotNull JavaPlugin plugin) {
         var dir = plugin.getDataFolder();
 
         this.logConfig = Configuration.config(new File(dir, "debug.yml"), LogConfig.class, builder("""
@@ -120,6 +123,7 @@ public class ConfigManager {
         };
     }
 
+    @Override
     public void reload() {
         worldConfig.reload();
         soundConfig.reload();
