@@ -1,27 +1,15 @@
 package games.negative.lce;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.event.EventManager;
-import com.github.retrooper.packetevents.event.PacketListenerPriority;
-import games.negative.alumina.AluminaPlugin;
-import games.negative.alumina.util.PluginUtil;
-import games.negative.lce.command.CommandGiveBlockHittingSword;
-import games.negative.lce.command.CommandLCE;
 import games.negative.lce.config.ConfigManager;
 import games.negative.lce.flag.FlagHandler;
-import games.negative.lce.listener.LegacyPhysicsListener;
-import games.negative.lce.listener.packet.BlockingPacketListener;
-import games.negative.lce.listener.packet.BridgingPacketListener;
-import games.negative.lce.listener.packet.ParticlePacketListener;
-import games.negative.lce.listener.packet.SoundPacketListener;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import gg.moonrise.engine.paper.PaperPlugin;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-public final class CombatPlugin extends AluminaPlugin {
+public final class CombatPlugin extends PaperPlugin {
 
     private static CombatPlugin instance;
 
@@ -33,43 +21,17 @@ public final class CombatPlugin extends AluminaPlugin {
     private FlagHandler handler = null;
 
     @Override
-    public void load() {
+    public void onLoad() {
         instance = this;
 
         LEGACY_WEAPON = new NamespacedKey(this, "legacy_weapon");
         LEGACY_COMBAT_SPEED = new NamespacedKey(this, "legacy_combat_speed");
 
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().load();
+        super.onLoad();
+        configurations = CONTEXT.getBean(ConfigManager.class);
 
-        EventManager events = PacketEvents.getAPI().getEventManager();
-        events.registerListener(new SoundPacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new ParticlePacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new BridgingPacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new BlockingPacketListener(), PacketListenerPriority.NORMAL);
-
-        if (PluginUtil.hasPlugin("WorldGuard")) handler = new FlagHandler();
-
-    }
-
-    @Override
-    public void enable() {
-        PacketEvents.getAPI().init();
-
-        configurations = new ConfigManager(this);
-
-        registerCommand(new CommandGiveBlockHittingSword());
-        registerCommand(new CommandLCE());
-        registerListener(new LegacyPhysicsListener());
-    }
-
-    public void reload() {
-        configurations.reload();
-    }
-
-    @Override
-    public void disable() {
-        PacketEvents.getAPI().terminate();
+        // WorldGuard accepts flags only before it is enabled.
+        if (getServer().getPluginManager().getPlugin("WorldGuard") != null) handler = new FlagHandler();
     }
 
     @NotNull

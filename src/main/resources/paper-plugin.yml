@@ -4,6 +4,13 @@ main: games.negative.lce.CombatPlugin
 loader: games.negative.lce.loader.CombatPluginLoader
 api-version: '1.21'
 authors: ["ericlmao"]
+permissions:
+  lce.command:
+    description: /legacycombatexperience and its subcommands
+    default: op
+  combat.command.giveblockhittingsword:
+    description: /giveblockhittingsword
+    default: op
 dependencies:
   server:
     PlaceholderAPI:

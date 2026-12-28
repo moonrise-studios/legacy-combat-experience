@@ -22,8 +22,6 @@ repositories {
 
     maven { url 'https://jitpack.io' }
 
-    maven { url 'https://repo.moonrise.gg/repository/maven-snapshots/' }
-
     maven {
         url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
     }
@@ -36,13 +34,15 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 
-    // alumina
-    implementation("games.negative.alumina:alumina:3.2.1-SNAPSHOT")
+    // plugin-engine: shaded and relocated. Its loader resolves the runtime libraries below at server start.
+    implementation("gg.moonrise.engine:plugin-engine-paper:1.10.2")
+    compileOnly("gg.moonrise.moss:moss-paper:1.2.3")
+    compileOnly("org.springframework:spring-context:6.2.13")
 
     compileOnly("com.github.retrooper:packetevents-spigot:2.7.0")
 
     // ConfigLib
-    compileOnly("de.exlll:configlib-yaml:4.5.0")
+    compileOnly("de.exlll:configlib-yaml:4.8.1")
 
     // PlaceholderAPI
     compileOnly("me.clip:placeholderapi:2.11.6")
@@ -56,13 +56,17 @@ dependencies {
 
     testCompileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     testCompileOnly("com.github.retrooper:packetevents-spigot:2.7.0")
-    testCompileOnly("de.exlll:configlib-yaml:4.5.0")
+    testCompileOnly("de.exlll:configlib-yaml:4.8.1")
+    testCompileOnly("gg.moonrise.moss:moss-paper:1.2.3")
+    testCompileOnly("org.springframework:spring-context:6.2.13")
     testCompileOnly("org.projectlombok:lombok:1.18.32")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.32")
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
     testRuntimeOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     testRuntimeOnly("com.github.retrooper:packetevents-spigot:2.7.0")
-    testRuntimeOnly("de.exlll:configlib-yaml:4.5.0")
+    testRuntimeOnly("de.exlll:configlib-yaml:4.8.1")
+    testRuntimeOnly("gg.moonrise.moss:moss-paper:1.2.3")
+    testRuntimeOnly("org.springframework:spring-context:6.2.13")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.14.4")
 }
 
@@ -108,8 +112,10 @@ shadowJar {
     archiveClassifier.set("")
     archiveVersion.set("")
 
-    relocate "games.negative.alumina", "${group}.libs.alumina"
-    //relocate "de.exlll.configlib", "${group}.libs.config"
+    // Under our package, so that Moss finds the engine's beans when it scans the package of the main class.
+    relocate "gg.moonrise.engine", "${group}.libs.engine"
+    // Cloud does not work on Paper 26.4. CommandRegistry registers the commands instead.
+    exclude "gg/moonrise/engine/paper/command/PaperCommandRegistry.class"
 }
 
 def modrinthGameVersions = providers.environmentVariable("MODRINTH_GAME_VERSIONS")

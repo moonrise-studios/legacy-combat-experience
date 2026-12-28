@@ -1,13 +1,13 @@
 package games.negative.lce.listener;
 
-import games.negative.alumina.util.Tasks;
 import games.negative.lce.CombatPlugin;
 import games.negative.lce.config.KnockbackConfig;
 import games.negative.lce.config.PhysicsConfig;
 import games.negative.lce.struct.SpeedVector;
 import games.negative.lce.util.CombatCheck;
+import gg.moonrise.engine.paper.scheduler.Scheduler;
+import gg.moonrise.moss.spring.SpringComponent;
 import io.papermc.paper.event.entity.EntityKnockbackEvent;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.*;
 import org.bukkit.event.Event;
@@ -26,13 +26,13 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.projectiles.ProjectileSource;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Objects;
 
+@SpringComponent
 public class LegacyPhysicsListener implements Listener {
 
     public KnockbackConfig knockback() {
@@ -117,17 +117,9 @@ public class LegacyPhysicsListener implements Listener {
         // Only run the task if the player is bow boosting
         if (!isBoosting) return;
 
-        Tasks.run(new ArrowTask(arrow));
-    }
-
-    @RequiredArgsConstructor
-    private static class ArrowTask extends BukkitRunnable {
-        private final Arrow arrow;
-
-        @Override
-        public void run() {
-            arrow.setHasLeftShooter(true);
-        }
+        Scheduler.entity(arrow).run(task -> arrow.setHasLeftShooter(true), () -> {
+            // The arrow is gone, so it can no longer hit its shooter.
+        });
     }
 
     /*
