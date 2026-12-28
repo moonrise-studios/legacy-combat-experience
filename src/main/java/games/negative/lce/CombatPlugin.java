@@ -2,6 +2,7 @@ package games.negative.lce;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.EventManager;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import games.negative.alumina.AluminaPlugin;
 import games.negative.alumina.util.PluginUtil;
@@ -10,15 +11,15 @@ import games.negative.lce.command.CommandLCE;
 import games.negative.lce.config.ConfigManager;
 import games.negative.lce.flag.FlagHandler;
 import games.negative.lce.listener.LegacyPhysicsListener;
-import games.negative.lce.listener.packet.BlockingPacketListener;
 import games.negative.lce.listener.packet.BridgingPacketListener;
 import games.negative.lce.listener.packet.ParticlePacketListener;
 import games.negative.lce.listener.packet.SoundPacketListener;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class CombatPlugin extends AluminaPlugin {
@@ -27,6 +28,8 @@ public final class CombatPlugin extends AluminaPlugin {
 
     public static NamespacedKey LEGACY_COMBAT_SPEED;
     public static NamespacedKey LEGACY_WEAPON;
+
+    private final List<PacketListenerCommon> packetListeners = new ArrayList<>();
 
     private ConfigManager configurations;
 
@@ -39,14 +42,11 @@ public final class CombatPlugin extends AluminaPlugin {
         LEGACY_WEAPON = new NamespacedKey(this, "legacy_weapon");
         LEGACY_COMBAT_SPEED = new NamespacedKey(this, "legacy_combat_speed");
 
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().load();
-
+        // The packetevents server plugin owns the API that every plugin shares: only add listeners to it.
         EventManager events = PacketEvents.getAPI().getEventManager();
-        events.registerListener(new SoundPacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new ParticlePacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new BridgingPacketListener(), PacketListenerPriority.NORMAL);
-        events.registerListener(new BlockingPacketListener(), PacketListenerPriority.NORMAL);
+        packetListeners.add(events.registerListener(new SoundPacketListener(), PacketListenerPriority.NORMAL));
+        packetListeners.add(events.registerListener(new ParticlePacketListener(), PacketListenerPriority.NORMAL));
+        packetListeners.add(events.registerListener(new BridgingPacketListener(), PacketListenerPriority.NORMAL));
 
         if (PluginUtil.hasPlugin("WorldGuard")) handler = new FlagHandler();
 
@@ -54,8 +54,6 @@ public final class CombatPlugin extends AluminaPlugin {
 
     @Override
     public void enable() {
-        PacketEvents.getAPI().init();
-
         configurations = new ConfigManager(this);
 
         registerCommand(new CommandGiveBlockHittingSword());
@@ -69,7 +67,9 @@ public final class CombatPlugin extends AluminaPlugin {
 
     @Override
     public void disable() {
-        PacketEvents.getAPI().terminate();
+        EventManager events = PacketEvents.getAPI().getEventManager();
+        packetListeners.forEach(events::unregisterListener);
+        packetListeners.clear();
     }
 
     @NotNull

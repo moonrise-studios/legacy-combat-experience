@@ -4,11 +4,12 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import games.negative.lce.CombatPlugin;
 import games.negative.lce.config.WorldConfig;
-import games.negative.lce.listener.packet.BlockingPacketListener;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,7 +61,14 @@ public class CombatCheck {
         return CombatPlugin.configs().world();
     }
 
+    /**
+     * Whether the player is holding a blocking sword up right now. The server ends the item use itself when the
+     * player releases it, swaps to another slot, dies or leaves, so no state can outlive the block.
+     */
     public boolean isBlockingWithSword(@NotNull Player player) {
-        return BlockingPacketListener.BLOCKING_WITH_SWORD.contains(player.getUniqueId());
+        if (!player.isHandRaised()) return false;
+
+        ItemStack item = player.getActiveItem();
+        return item.getType().name().endsWith("_SWORD") && item.hasData(DataComponentTypes.CONSUMABLE);
     }
 }
